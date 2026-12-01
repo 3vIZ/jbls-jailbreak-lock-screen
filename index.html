@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JBLS - Jailbreak Lock Screen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#0b0b10;color:#f2f2f7;font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
+body{padding:16px;max-width:640px;margin:0 auto}
+h1{font-size:26px;margin:4px 0 2px;letter-spacing:.5px}
+h1 span{color:#0a84ff}
+.sub{color:#8e8e93;font-size:13px;margin-bottom:16px}
+.phone{position:relative;width:240px;height:426px;margin:0 auto 18px;border-radius:30px;border:6px solid #2c2c2e;overflow:hidden;
+background:-webkit-linear-gradient(top,#1d4e89,#6a3093 60%,#c0392b);background:linear-gradient(to bottom,#1d4e89,#6a3093 60%,#c0392b);
+box-shadow:0 10px 30px rgba(0,0,0,.6);text-align:center}
+.status{font-size:9px;padding:6px 12px;display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between}
+.lock{font-size:11px;margin-top:14px}
+.time{font-size:62px;font-weight:200;line-height:1;margin-top:4px}
+.date{font-size:13px;margin-top:2px}
+.unlock{position:absolute;left:0;right:0;bottom:34px;font-size:15px;padding:0 10px;font-weight:300;letter-spacing:.3px;
+-webkit-animation:shim 2.4s infinite;animation:shim 2.4s infinite;word-wrap:break-word}
+@-webkit-keyframes shim{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes shim{0%,100%{opacity:1}50%{opacity:.45}}
+.home{position:absolute;bottom:6px;left:50%;margin-left:-14px;width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5)}
+.card{background:#1c1c1e;border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:12px;color:#8e8e93;text-transform:uppercase;margin:10px 0 5px}
+label:first-child{margin-top:0}
+input[type=text],select,textarea{width:100%;font-size:16px;padding:10px;border-radius:8px;border:1px solid #3a3a3c;background:#2c2c2e;color:#fff;-webkit-appearance:none;appearance:none}
+textarea{font-family:Menlo,Courier,monospace;font-size:11px;height:230px;white-space:pre}
+input[type=range]{width:100%}
+.row{display:-webkit-flex;display:flex}
+.row>*{-webkit-flex:1;flex:1;margin-right:8px}
+.row>*:last-child{margin-right:0}
+button{font-size:15px;padding:11px;border-radius:8px;border:0;background:#0a84ff;color:#fff;width:100%;margin-top:8px}
+button.alt{background:#3a3a3c}
+.chips{margin-top:4px}
+.chip{display:inline-block;background:#2c2c2e;border-radius:14px;padding:6px 11px;font-size:13px;margin:0 6px 6px 0}
+.note{font-size:12px;color:#8e8e93;line-height:1.45}
+.note b{color:#ffd60a}
+</style>
+</head>
+<body>
+<h1><span>JBLS</span> Lock Screen</h1>
+<div class="sub">Jailbreak Lock Screen &bull; iOS 10 only &bull; edit the "Press home to unlock" text</div>
+
+<div class="phone" id="phone">
+  <div class="status"><span>&bull;&bull;&bull;&bull;&bull; JBLS</span><span>100%</span></div>
+  <div class="lock">&#128274;</div>
+  <div class="time" id="time">9:41</div>
+  <div class="date" id="date">Tuesday, December 1</div>
+  <div class="unlock" id="unlock">Press home to unlock</div>
+  <div class="home"></div>
+</div>
+
+<div class="card">
+  <label>Custom unlock text</label>
+  <input type="text" id="txt" value="Press home to unlock" maxlength="60" autocapitalize="off" autocorrect="off">
+  <div class="chips" id="chips"></div>
+
+  <div class="row">
+    <div><label>Color</label><input type="text" id="col" value="#FFFFFF"></div>
+    <div><label>Case</label>
+      <select id="cas"><option value="none">As typed</option><option value="uppercase">UPPERCASE</option><option value="lowercase">lowercase</option></select>
+    </div>
+  </div>
+  <label>Size: <span id="szv">15</span>px</label>
+  <input type="range" id="sz" min="10" max="24" value="15">
+  <label><input type="checkbox" id="anim" checked style="width:auto;margin-right:6px">Shimmer animation</label>
+  <button id="save">Save settings</button>
+  <button class="alt" id="reset">Reset to default</button>
+</div>
+
+<div class="card">
+  <label>Tweak source (Theos / Logos)</label>
+  <textarea id="code" readonly></textarea>
+  <div class="row">
+    <button id="copy">Copy code</button>
+    <button class="alt" id="plist">Copy plist</button>
+  </div>
+  <p class="note" style="margin-top:12px">
+    <b>Important:</b> a web page cannot change system text by itself. This page edits and previews the text, and generates the tweak code that does the real change on a jailbroken iOS 10 device. Compile it with Theos (filter <i>com.apple.springboard</i>), install the .deb through Cydia/Filza, then respring. The class name <i>SBUICallToActionLabel</i> is the label used on the iOS 10 lock screen, but exact behavior can vary by iOS 10.x version.
+  </p>
+</div>
+
+<script>
+(function(){
+  var DEF = {txt:"Press home to unlock",col:"#FFFFFF",cas:"none",sz:15,anim:true};
+  var presets = ["Press home to unlock","Hey, put that phone down","Nothing to see here","Jailbroken \u2665","Touch ID or bust","Stop snooping","Locked & loaded","Hello, world"];
+  var $ = function(id){return document.getElementById(id)};
+  var S = {};
+
+  function load(){
+    try{ var j = localStorage.getItem("jbls"); S = j ? JSON.parse(j) : {}; }catch(e){ S = {}; }
+    for(var k in DEF){ if(S[k]===undefined) S[k]=DEF[k]; }
+  }
+  function esc(s){return s.replace(/\\/g,"\\\\").replace(/"/g,'\\"')}
+  function hexToRGB(h){
+    h = h.replace("#","");
+    if(h.length===3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    if(!/^[0-9a-fA-F]{6}$/.test(h)) return [1,1,1];
+    return [parseInt(h.substr(0,2),16)/255,parseInt(h.substr(2,2),16)/255,parseInt(h.substr(4,2),16)/255];
+  }
+  function applyCase(t,c){ return c==="uppercase"?t.toUpperCase():c==="lowercase"?t.toLowerCase():t; }
+
+  function readUI(){
+    S.txt = $("txt").value; S.col = $("col").value; S.cas = $("cas").value;
+    S.sz = parseInt($("sz").value,10); S.anim = $("anim").checked;
+  }
+  function writeUI(){
+    $("txt").value=S.txt; $("col").value=S.col; $("cas").value=S.cas;
+    $("sz").value=S.sz; $("anim").checked=S.anim;
+  }
+
+  function render(){
+    var u = $("unlock");
+    u.textContent = applyCase(S.txt,S.cas);
+    u.style.color = S.col;
+    u.style.fontSize = S.sz+"px";
+    u.style.webkitAnimation = u.style.animation = S.anim ? "" : "none";
+    $("szv").textContent = S.sz;
+    var rgb = hexToRGB(S.col);
+    var f = function(n){return n.toFixed(3)};
+    var final = applyCase(S.txt,S.cas);
+    var code =
+"// JBLS - Jailbreak Lock Screen (iOS 10)\n"+
+"// Tweak.xm  |  Filter: com.apple.springboard\n\n"+
+"@interface SBUICallToActionLabel : UILabel\n@end\n\n"+
+"%hook SBUICallToActionLabel\n\n"+
+"- (void)setText:(NSString *)text {\n"+
+"    // Only replace the default unlock hint\n"+
+"    %orig(@\""+esc(final)+"\");\n"+
+"}\n\n"+
+"- (void)layoutSubviews {\n"+
+"    %orig;\n"+
+"    self.textColor = [UIColor colorWithRed:"+f(rgb[0])+" green:"+f(rgb[1])+" blue:"+f(rgb[2])+" alpha:1.0];\n"+
+"    self.font = [self.font fontWithSize:"+S.sz+".0];\n"+
+"}\n\n"+
+"%end\n\n"+
+"// Makefile:\n"+
+"// ARCHS = armv7 arm64\n"+
+"// TARGET = iphone:clang:latest:10.0\n"+
+"// include $(THEOS)/makefiles/common.mk\n"+
+"// TWEAK_NAME = JBLS\n"+
+"// JBLS_FILES = Tweak.xm\n"+
+"// include $(THEOS_MAKE_PATH)/tweak.mk\n"+
+"// after-install::\n"+
+"//     install.exec \"killall -9 SpringBoard\"\n";
+    $("code").value = code;
+  }
+
+  function plist(){
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n\t<key>text</key>\n\t<string>'+
+      applyCase(S.txt,S.cas).replace(/&/g,"&amp;").replace(/</g,"&lt;")+
+      '</string>\n\t<key>color</key>\n\t<string>'+S.col+'</string>\n\t<key>size</key>\n\t<integer>'+S.sz+'</integer>\n</dict>\n</plist>\n';
+  }
+
+  function copy(text,btn){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.top="0"; ta.style.opacity="0";
+    document.body.appendChild(ta);
+    ta.focus(); ta.setSelectionRange(0,text.length);
+    var ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    var old = btn.textContent; btn.textContent = ok?"Copied!":"Select text & copy manually";
+    setTimeout(function(){btn.textContent=old},1500);
+  }
+
+  function clock(){
+    var d = new Date(), h = d.getHours()%12||12, m = d.getMinutes();
+    $("time").textContent = h+":"+(m<10?"0":"")+m;
+    var days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    var mons=["January","February","March","April","May","June","July","August","September","October","November","December"];
+    $("date").textContent = days[d.getDay()]+", "+mons[d.getMonth()]+" "+d.getDate();
+  }
+
+  // chips
+  var chips = $("chips");
+  for(var i=0;i<presets.length;i++){
+    (function(p){
+      var c = document.createElement("span"); c.className="chip"; c.textContent=p;
+      c.onclick=function(){ $("txt").value=p; readUI(); render(); };
+      chips.appendChild(c);
+    })(presets[i]);
+  }
+
+  var ids=["txt","col","cas","sz","anim"];
+  for(var j=0;j<ids.length;j++){
+    $(ids[j]).addEventListener("input",function(){readUI();render();},false);
+    $(ids[j]).addEventListener("change",function(){readUI();render();},false);
+  }
+  $("save").onclick=function(){
+    readUI(); try{localStorage.setItem("jbls",JSON.stringify(S));}catch(e){}
+    this.textContent="Saved!"; var b=this; setTimeout(function(){b.textContent="Save settings"},1200);
+  };
+  $("reset").onclick=function(){
+    S = JSON.parse(JSON.stringify(DEF)); try{localStorage.removeItem("jbls");}catch(e){}
+    writeUI(); render();
+  };
+  $("copy").onclick=function(){copy($("code").value,this)};
+  $("plist").onclick=function(){copy(plist(),this)};
+
+  load(); writeUI(); render(); clock(); setInterval(clock,10000);
+})();
+</script>
+</body>
+</html>
